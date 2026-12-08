@@ -71,5 +71,8 @@ export const apiClient = {
     body: body ? JSON.stringify(body) : undefined 
   }),
   
-  delete: (endpoint: string) => fetchWrapper(endpoint, { method: 'DELETE' }),
+  delete: (endpoint: string, body?: any) => fetchWrapper(endpoint, { 
+    method: 'DELETE', 
+    body: body ? JSON.stringify(body) : undefined 
+  }),
 };

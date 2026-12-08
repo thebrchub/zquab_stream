@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, useEffect, type ReactNode } from 'react';
 import { apiClient } from '../api/client';
+import { unregisterPush } from '../services/pushService';
 import type { Room, RoomUser } from './RoomsContext';
 
 export interface AuthUser {
@@ -161,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
+      await unregisterPush(); // while the session still works
       await apiClient.post('/auth/logout');
       setUser(null);
       setBootstrap(null);

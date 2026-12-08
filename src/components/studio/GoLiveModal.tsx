@@ -56,7 +56,7 @@ export const GoLiveModal: React.FC<GoLiveModalProps> = ({ isOpen, onClose, onStr
     setIsPreparingBanner(true);
     setError(null);
     try {
-      setBanner(await convertToWebp(file, { maxWidth: 1280, maxHeight: 720 }));
+      setBanner(await convertToWebp(file, { maxWidth: 960, maxHeight: 540 }));
     } catch (err: any) {
       setError(err.message || 'Could not use this image.');
     } finally {

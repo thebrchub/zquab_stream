@@ -47,7 +47,6 @@ const StreamEnterRequestProto = safeLookup('eventspb.StreamEnterRequest', 'Strea
 
 // These events are read with snake_case keys (e.g. avatar_url), so they get both spellings.
 const plainEventProtos: Record<string, protobuf.Type | null> = {
-  creator_live: safeLookup('eventspb.CreatorLive', 'CreatorLive'),
   friend_request: safeLookup('eventspb.FriendRequest', 'FriendRequest'),
   friend_accepted: safeLookup('eventspb.FriendAccepted', 'FriendAccepted'),
   friend_request_withdrawn: safeLookup('eventspb.FriendRequestWithdrawn', 'FriendRequestWithdrawn'),

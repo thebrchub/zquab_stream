@@ -9,6 +9,8 @@ interface NotificationPrefsContextType {
   // Missing key means "on" (older accounts don't have it saved yet).
   creatorLiveAlerts: boolean;
   setCreatorLiveAlerts: (enabled: boolean) => Promise<void>;
+  messageAlerts: boolean;
+  setMessageAlerts: (enabled: boolean) => Promise<void>;
 }
 
 const NotificationPrefsContext = createContext<NotificationPrefsContextType | null>(null);
@@ -24,11 +26,11 @@ export function NotificationPrefsProvider({ children }: { children: ReactNode })
     setPrefs(bootstrap?.notification_prefs || {});
   }
 
-  const setCreatorLiveAlerts = useCallback(async (enabled: boolean) => {
+  const setPref = useCallback(async (key: string, enabled: boolean) => {
     const before = prefs;
-    setPrefs((p) => ({ ...p, creator_live: enabled }));
+    setPrefs((p) => ({ ...p, [key]: enabled }));
     try {
-      const res = await apiClient.patch('/users/me/notification-preferences', { creator_live: enabled });
+      const res = await apiClient.patch('/users/me/notification-preferences', { [key]: enabled });
       if (res.data) setPrefs(res.data);
     } catch {
       setPrefs(before);
@@ -36,8 +38,18 @@ export function NotificationPrefsProvider({ children }: { children: ReactNode })
     }
   }, [prefs]);
 
+  const setCreatorLiveAlerts = useCallback((enabled: boolean) => setPref('creator_live', enabled), [setPref]);
+  const setMessageAlerts = useCallback((enabled: boolean) => setPref('messages', enabled), [setPref]);
+
   return (
-    <NotificationPrefsContext.Provider value={{ creatorLiveAlerts: prefs.creator_live !== false, setCreatorLiveAlerts }}>
+    <NotificationPrefsContext.Provider
+      value={{
+        creatorLiveAlerts: prefs.creator_live !== false,
+        setCreatorLiveAlerts,
+        messageAlerts: prefs.messages !== false,
+        setMessageAlerts,
+      }}
+    >
       {children}
     </NotificationPrefsContext.Provider>
   );

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { creatorService } from '../../services/creatorService';
+import { askForPushOnce } from '../../services/pushService';
+import { useAuth } from '../../context/AuthContext';
 
 export interface FollowState {
   isFollowing: boolean;
@@ -31,6 +33,12 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
   const [isBusy, setIsBusy] = useState(false);
   const [isBellBusy, setIsBellBusy] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const { user } = useAuth();
+
+  // Following (or turning the bell on) is the natural moment to ask for push permission, once.
+  const askForPush = () => {
+    if (user && !user.is_guest) void askForPushOnce(user.user_id);
+  };
 
   const pad = size === 'md' ? 'px-6 py-2.5 text-sm' : 'px-4 py-1.5 text-xs';
 
@@ -40,8 +48,10 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
     onChange({ isFollowing: following, liveAlerts: true });
     setIsBusy(true);
     try {
-      if (following) await creatorService.followCreator(username);
-      else await creatorService.unfollowCreator(username);
+      if (following) {
+        await creatorService.followCreator(username);
+        askForPush();
+      } else await creatorService.unfollowCreator(username);
     } catch {
       onChange(before);
       toast.error(following ? 'Could not follow. Try again.' : 'Could not unfollow. Try again.');
@@ -69,6 +79,7 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
     setIsBellBusy(true);
     try {
       await creatorService.setLiveAlerts(username, !before.liveAlerts);
+      if (!before.liveAlerts) askForPush();
     } catch {
       onChange(before);
       toast.error('Could not update alerts. Try again.');

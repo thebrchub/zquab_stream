@@ -7,7 +7,7 @@ import { WalletProvider } from './context/WalletContext';
 import { WebSocketProvider } from './context/WebSocketContext';
 import { RoomsProvider } from './context/RoomsContext';
 import { NotificationPrefsProvider } from './context/NotificationPrefsContext';
-import { CreatorLiveAlerts } from './components/stream/CreatorLiveAlerts';
+import { PushSetup } from './components/PushSetup';
 import { Loader2 } from 'lucide-react';
 import BlogPost from './pages/BlogPost';
 import { CoinPurchaseModal } from './components/stream/CoinPurchaseModal'; 
@@ -245,7 +245,7 @@ function App() {
           <NotificationPrefsProvider>
           <RoomsProvider>
           <BrowserRouter>
-            <CreatorLiveAlerts />
+            <PushSetup />
             <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route element={<RootLayout />}>
